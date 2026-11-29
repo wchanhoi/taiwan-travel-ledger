@@ -279,6 +279,30 @@
         "Marco"
       ],
       "paidBy": "Marco"
+    },
+    {
+      "id": "e18",
+      "date": "2026-11-29",
+      "category": "餐飲",
+      "description": "29號晚餐（17份分攤）",
+      "amountCents": 1245600,
+      "participants": [
+        "Edward",
+        "William",
+        "Bob",
+        "Marco",
+        "Ronald",
+        "Leo Chau",
+        "Carrie",
+        "Ho",
+        "Terry"
+      ],
+      "weights": {
+        "Marco": 2,
+        "Terry": 8
+      },
+      "paidBy": "Edward",
+      "note": "Marco 2份、Terry 8份，其餘7人各1份。Leo Chou 暫對應現有 Leo Chau 帳戶；Carrie 只計1份，不另計 LamEC。"
     }
   ],
   "settlements": [
