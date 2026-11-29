@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-20",
+  "updatedAt": "2026-11-29",
   "currency": "TWD",
   "travelers": [
     "William",
@@ -14,7 +14,8 @@
     "Leo Chau",
     "Leo Lee",
     "Marco",
-    "Ho"
+    "Ho",
+    "Terry"
   ],
   "householdAccounts": [
     {
@@ -236,6 +237,48 @@
       ],
       "paidBy": "William",
       "note": "旅伴姓名已確認為 Marco。"
+    },
+    {
+      "id": "e15",
+      "date": "2026-11-29",
+      "category": "車費",
+      "description": "回淡水晚餐車費",
+      "amountCents": 51200,
+      "participants": [
+        "William",
+        "Bob",
+        "Edward",
+        "Terry"
+      ],
+      "paidBy": "William"
+    },
+    {
+      "id": "e16",
+      "date": "2026-11-29",
+      "category": "車費",
+      "description": "泡湯行程車費",
+      "amountCents": 39500,
+      "participants": [
+        "Bob",
+        "William",
+        "Terry",
+        "Marco"
+      ],
+      "paidBy": "Marco"
+    },
+    {
+      "id": "e17",
+      "date": "2026-11-29",
+      "category": "泡湯",
+      "description": "泡湯（每人 NT$1,650 × 4）",
+      "amountCents": 660000,
+      "participants": [
+        "Bob",
+        "William",
+        "Terry",
+        "Marco"
+      ],
+      "paidBy": "Marco"
     }
   ],
   "settlements": [
@@ -312,7 +355,7 @@
   "settlementRouting": {
     "collector": "William",
     "forwardTo": "Edward",
-    "description": "由 William 統一收取其他團友的共同開支結算款，並集中轉帳給 Edward；未完成的轉帳只列為待付款。"
+    "description": "由 William 統一收取其他團友的共同開支結算款，再轉帳給各淨應收旅伴（包括 Edward、Marco）；未實際付款前只列為待付款。"
   },
   "nameAliases": {
     "Macro": "Marco"
