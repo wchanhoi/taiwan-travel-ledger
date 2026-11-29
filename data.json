@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-11-30",
   "currency": "TWD",
   "travelers": [
     "William",
@@ -313,6 +313,42 @@
       "amountCents": 326863,
       "receivedBy": "William",
       "note": "LamEC + Carrie 的已付款 NT$3,268.63 由 William 收取；William 會將應付 Edward 的共同開支款項集中轉交，未確認實際轉帳前不記為已付 Edward。"
+    },
+    {
+      "id": "p2",
+      "recordedAt": "2026-11-29",
+      "account": "Ronald",
+      "receivedBy": "William",
+      "amountCents": 177771,
+      "actualPayment": {
+        "currency": "SGD",
+        "amountMinor": 7000,
+        "fxTWDPerSGD": 25.58,
+        "twdEquivalentCents": 179060,
+        "roundingDifferenceCents": 1289,
+        "method": "DBS",
+        "time": "22:30",
+        "receiptStatus": "Successful"
+      },
+      "note": "使用者確認已付清；以共同 Revolut 匯率換算，按原始應付額沖銷，整數進位差額另列，不列為待退款。"
+    },
+    {
+      "id": "p3",
+      "recordedAt": "2026-11-30",
+      "account": "Tomas",
+      "receivedBy": "William",
+      "amountCents": 109425,
+      "actualPayment": {
+        "currency": "SGD",
+        "amountMinor": 4300,
+        "fxTWDPerSGD": 25.58,
+        "twdEquivalentCents": 109994,
+        "roundingDifferenceCents": 569,
+        "method": "UOB",
+        "time": "05:37",
+        "receiptStatus": "Transaction is submitted"
+      },
+      "note": "使用者確認已付清；以共同 Revolut 匯率換算，按原始應付額沖銷，整數進位差額另列，不列為待退款。"
     }
   ],
   "shoppingReceipts": [
