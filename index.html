@@ -73,7 +73,7 @@
     .fx-choice.active,.fx-precision.active{background:#165e62;color:#fff;border-color:#165e62}.fx-choice:disabled{opacity:.45;cursor:not-allowed}
     .fx-meta{font-size:11px;color:#708681;line-height:1.7;margin-top:12px;overflow-wrap:anywhere}.fx-meta a{color:#237673;text-decoration:underline;text-underline-offset:2px}.fx-rate-list{font-variant-numeric:tabular-nums;font-weight:750;color:#385e5d}
     @media(max-width:570px){.fx-toolbar{padding:14px 16px;margin-bottom:16px}.fx-controls{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.fx-choice,.fx-precision{padding:9px 3px;font-size:11px}.fx-name{font-size:13px}}
-    .empty{padding:40px;text-align:center;color:var(--muted);font-size:14px;}
+    .revolut-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:10px}.revolut-controls label{font-size:11px;flex:1;min-width:110px}.revolut-controls input{width:100%;border:1px solid #dce9e5;padding:8px;border-radius:8px;background:transparent;color:inherit;font:inherit;box-sizing:border-box}.revolut-controls button{min-height:34px}.revolut-note{margin-top:6px}.empty{padding:40px;text-align:center;color:var(--muted);font-size:14px;}
     .footer{color:#8da29c;text-align:center;font-size:11px;line-height:1.8;padding:37px 15px 40px;}
     .sync{display:flex;align-items:center;gap:7px;font-size:11px;color:#7d9690}
     .alert {display:none;background:#fff3e4;border:1px solid #f4d4a6;color:#93652a;border-radius:12px;padding:12px 15px;font-size:12px;margin-bottom:18px;line-height:1.6}.alert.show{display:block}
@@ -108,6 +108,14 @@
       </div>
       <div class="fx-meta"><span class="fx-rate-list" id="fx-rates">1 TWD ≈ S$0.03914 ／ HK$0.2378</span><span id="fx-status"> · 2026-11-20 參考快照（非即時）</span>
         <div id="fx-sources">快照參考來源：<a href="https://currencycalc.app/en-gb/twd-to-sgd" target="_blank" rel="noopener noreferrer">SGD</a>、<a href="https://www.xe.com/en-ca/currencyconverter/convert/?Amount=1&amp;From=TWD&amp;To=HKD" target="_blank" rel="noopener noreferrer">HKD</a>。網頁載入時查詢每日更新的 <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>。</div>
+        <div class="revolut-note"><strong>Revolut 結算參考</strong> · <a href="https://www.revolut.com/en-SG/currency-converter/" target="_blank" rel="noopener noreferrer">查看 Revolut 官方匯率</a>。未設定共同確認的 Revolut 匯率時，使用原有市場參考匯率（非 Revolut）。</div>
+        <div class="revolut-controls" aria-label="Revolut 匯率預覽">
+          <label>1 SGD = TWD<input id="revolut-sgd" type="number" min="5" max="100" step="any" inputmode="decimal" placeholder="例如 25.5"></label>
+          <label>1 HKD = TWD<input id="revolut-hkd" type="number" min="1" max="10" step="any" inputmode="decimal" placeholder="例如 4.2"></label>
+          <button type="button" class="fx-precision" id="revolut-apply">使用 Revolut 預覽</button>
+          <button type="button" class="fx-precision" id="revolut-reset">市場匯率</button>
+        </div>
+        <div id="revolut-status" class="revolut-note" role="status">手動輸入僅供本次個人預覽，不會修改共同帳本。共同結算匯率須由管理者確認。</div>
         <div id="fx-notice">顯示金額預設向上取整；分攤帳本保留原始精確金額。SGD/HKD 為市場參考價，不含銀行匯差及手續費。</div>
       </div>
     </section>
@@ -149,8 +157,20 @@
   const FX_SNAPSHOT={rates:{SGD:0.03914,HKD:0.2378},asOf:'2026-11-20T11:00:00Z'};
   const FX_MAX_AGE=72*60*60*1000;
   const freshSnapshot=()=>{const diff=Date.now()-Date.parse(FX_SNAPSHOT.asOf);return diff>=-6*60*60*1000&&diff<FX_MAX_AGE};
-  let selectedCurrency='TWD',showExactAmounts=false,lastModel=null,lastOffline=false,fxLastCheckedAt=0;
+  let selectedCurrency='TWD',showExactAmounts=false,lastModel=null,lastOffline=false,fxLastCheckedAt=0,fxMode='market',fxRequestId=0;
   const fxState={rates:{...FX_SNAPSHOT.rates},asOf:FX_SNAPSHOT.asOf,source:'snapshot',available:freshSnapshot()};
+  function setRevolutRates(sgd,hkd,asOf,mode){
+    if(!Number.isFinite(sgd)||!Number.isFinite(hkd)||sgd<5||sgd>100||hkd<1||hkd>10||!Number.isFinite(Date.parse(asOf)))return false;
+    fxMode=mode;fxRequestId++;fxState.rates={SGD:1/sgd,HKD:1/hkd};fxState.asOf=asOf;fxState.source=mode;fxState.available=true;return true;
+  }
+  function applySharedRevolut(data){
+    const q=data.revolutSettlementRates;
+    if(fxMode==='revolut-preview'||!q||q.source!=='Revolut'||q.confirmed!==true)return;
+    if(setRevolutRates(Number(q.TWDPerSGD),Number(q.TWDPerHKD),q.asOf,'revolut-shared')){
+      $('revolut-sgd').value=String(q.TWDPerSGD);$('revolut-hkd').value=String(q.TWDPerHKD);
+      $('revolut-status').textContent='已使用管理者確認的共同 Revolut 結算參考匯率（固定，不隨市場變動）。';
+    }
+  }
   const prefixFor=code=>({TWD:'NT$',SGD:'S$',HKD:'HK$'})[code]||'NT$';
   const originalValue=cents=>(Number(cents)/100)*(selectedCurrency==='TWD'?1:fxState.rates[selectedCurrency]);
   const ceilCurrency=value=>Math.ceil(Math.max(0,value-1e-9));
@@ -372,13 +392,15 @@
     if(fxState.available){
       $('fx-rates').textContent='1 TWD ≈ S$'+fxState.rates.SGD.toFixed(5)+' ／ HK$'+fxState.rates.HKD.toFixed(5);
       const when=new Date(fxState.asOf).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false});
-      $('fx-status').textContent=' · '+when+'（台灣時間）· '+(fxState.source==='api'?'每日更新參考匯率':'經核對的歷史參考快照，待更新');
+      $('fx-status').textContent=' · '+when+'（台灣時間）· '+(fxState.source==='revolut-shared'?'共同確認的 Revolut 固定參考匯率':fxState.source==='revolut-preview'?'手動輸入的 Revolut 預覽（未獨立驗證）':fxState.source==='api'?'ExchangeRate-API 市場參考匯率（非 Revolut）':'歷史市場參考快照（非 Revolut）');
     }else{
       $('fx-rates').textContent='最新 SGD / HKD 匯率暫不可用';
       $('fx-status').textContent=' · 暫停外幣換算，避免使用過期匯率';
     }
   }
   async function refreshFx(force=false){
+    if(fxMode!=='market')return;
+    const requestId=++fxRequestId;
     const now=Date.now();
     if(!force && fxLastCheckedAt && now-fxLastCheckedAt<60*60*1000)return;
     fxLastCheckedAt=now;
@@ -386,6 +408,7 @@
       const response=await fetch('https://open.er-api.com/v6/latest/TWD',{cache:'no-store'});
       if(!response.ok)throw Error('FX HTTP '+response.status);
       const json=await response.json();
+      if(fxMode!=='market'||requestId!==fxRequestId)return;
       const SGD=Number(json.rates?.SGD),HKD=Number(json.rates?.HKD),unix=Number(json.time_last_update_unix);
       const age=now-unix*1000;
       if(json.result!=='success'||json.base_code!=='TWD'||!(SGD>0.01&&SGD<0.2)||!(HKD>0.1&&HKD<1)||!Number.isFinite(unix)||age< -6*60*60*1000||age>FX_MAX_AGE||(freshSnapshot()&&unix*1000<Date.parse(FX_SNAPSHOT.asOf)))
@@ -394,6 +417,7 @@
       fxState.asOf=new Date(unix*1000).toISOString();
       fxState.source='api';fxState.available=true;
     }catch(error){
+      if(fxMode!=='market'||requestId!==fxRequestId)return;
       // Do not silently display outdated market rates as live quotes.
       const age=now-Date.parse(fxState.asOf);
       fxState.available=fxState.source==='api'?(age>=-6*60*60*1000&&age<=FX_MAX_AGE):freshSnapshot();
@@ -407,6 +431,19 @@
     selectedCurrency=code;renderFx();
     if(lastModel)show(lastModel,lastOffline);
   }));
+  $('revolut-apply').addEventListener('click',()=>{
+    const sgd=Number($('revolut-sgd').value),hkd=Number($('revolut-hkd').value);
+    if(!setRevolutRates(sgd,hkd,new Date().toISOString(),'revolut-preview')){
+      $('revolut-status').textContent='請輸入有效的 1 SGD 及 1 HKD 對應 TWD 匯率。';return;
+    }
+    $('revolut-status').textContent='已使用手動 Revolut 匯率，僅此頁預覽；並非官方 API 即時報價。';
+    renderFx();if(lastModel)show(lastModel,lastOffline);
+  });
+  $('revolut-reset').addEventListener('click',()=>{
+    fxMode='market';fxRequestId++;fxState.rates={...FX_SNAPSHOT.rates};fxState.asOf=FX_SNAPSHOT.asOf;fxState.source='snapshot';fxState.available=freshSnapshot();
+    $('revolut-status').textContent='已切回市場參考匯率（非 Revolut）。';
+    renderFx();if(lastModel)show(lastModel,lastOffline);refreshFx(true);
+  });
   $('precisionBtn').addEventListener('click',()=>{
     showExactAmounts=!showExactAmounts;
     renderFx();if(lastModel)show(lastModel,lastOffline);
@@ -418,7 +455,7 @@
       const response=await fetch('./data.json?v='+Date.now(),{cache:'no-store'});
       if(!response.ok)throw Error('HTTP '+response.status);
       const data=await response.json();
-      show(calculate(data),false);
+      applySharedRevolut(data);renderFx();show(calculate(data),false);
     }catch(error){
       show(calculate(embeddedPreview),true);
       $('alert').textContent='無法讀取網站最新資料，目前顯示離線預覽。請稍後重新整理，核對已部署 data.json。';
@@ -432,7 +469,7 @@
     });
   });
   $('refreshBtn').addEventListener('click',()=>{refresh();refreshFx(true);});
-  renderFx();
+  applySharedRevolut(embeddedPreview);renderFx();
   show(calculate(embeddedPreview),true);
   refresh();
   refreshFx();
