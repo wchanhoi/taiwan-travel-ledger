@@ -383,5 +383,14 @@
   },
   "nameAliases": {
     "Macro": "Marco"
+  },
+  "revolutSettlementRates": {
+    "source": "Revolut",
+    "confirmed": true,
+    "asOf": "2026-11-29",
+    "TWDPerSGD": 25.58,
+    "HKDPerSGD": 6.07,
+    "TWDPerHKD": 4.214168039538714,
+    "note": "Fixed group settlement reference from user-provided Revolut converter screenshot: SGD 1 = HKD 6.07 = TWD 25.58. HKD/TWD is a cross-rate calculated from the displayed rounded quotes, not a separately verified direct executable rate. No independently verified quote timestamp."
   }
 }
