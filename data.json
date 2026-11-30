@@ -389,6 +389,19 @@
         "fxTWDPerSGD": 25.58
       },
       "note": "使用者確認已付款；按原應付全額結清。SGD 金額為網站原定向上取整金額，實際轉帳金額及方式未提供。"
+    },
+    {
+      "id": "p7",
+      "recordedAt": "2026-11-30",
+      "account": "Leo Chau",
+      "receivedBy": "William",
+      "amountCents": 177771,
+      "expectedPayment": {
+        "currency": "SGD",
+        "amountMinor": 7000,
+        "fxTWDPerSGD": 25.58
+      },
+      "note": "使用者確認已付款；按原應付全額結清。SGD 金額為網站原定向上取整金額，實際轉帳金額及方式未提供。"
     }
   ],
   "shoppingReceipts": [
