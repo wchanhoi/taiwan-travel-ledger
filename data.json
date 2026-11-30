@@ -349,6 +349,20 @@
         "receiptStatus": "Transaction is submitted"
       },
       "note": "使用者確認已付清；以共同 Revolut 匯率換算，按原始應付額沖銷，整數進位差額另列，不列為待退款。"
+    },
+    {
+      "id": "p4",
+      "recordedAt": "2026-11-30",
+      "account": "LamEC + Carrie",
+      "receivedBy": "William",
+      "amountCents": 750507,
+      "kind": "shoppingOffset",
+      "shoppingOffset": {
+        "from": "William",
+        "to": "Carrie",
+        "amountCents": 750507
+      },
+      "note": "使用者同意互相抵銷共同開支欠款及 Rapha 代購款；非現金轉帳。按未進位 TWD 原值抵銷，保留代購餘款。"
     }
   ],
   "shoppingReceipts": [
