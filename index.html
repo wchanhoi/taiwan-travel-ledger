@@ -80,7 +80,9 @@
     .skeleton {opacity:.6} .visually-hidden{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
     @media(max-width:800px){.grid2{grid-template-columns:1fr}.stat-grid{gap:10px}.stat{padding:17px 15px}.hero{padding:38px 0 89px}.hero-signal{font-size:53px}.hero-inner{align-items:center}.card{padding:20px}.topinner{min-height:66px}.topbar{min-height:66px}}
     @media(max-width:570px){.wrap{padding:0 16px}.brand{font-size:13px}.logo{height:32px;width:32px;font-size:17px}.live-indicator{display:none}.hero{padding:35px 0 75px}.hero-signal{font-size:38px}.eyebrow{font-size:10px}.hero p{font-size:12px;max-width:250px}.stat-grid{grid-template-columns:1fr 1fr;gap:9px;margin-top:-46px}.stat:first-child{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;min-height:88px}.stat:first-child .number{margin-top:0}.stat .number{font-size:24px}.stat:first-child .number{font-size:30px}.stat{padding:15px;border-radius:16px}.stat .label{font-size:11px}.stat .sub{font-size:11px}.tabs{gap:5px;margin-bottom:17px}.tab{padding:11px 13px}.account{grid-template-columns:38px minmax(0,1fr) auto;gap:9px}.avatar{height:36px;width:36px;border-radius:11px}.acc-name{font-size:12px}.acc-number{font-size:13px}.pill{font-size:10px}.card{border-radius:18px}.section-row{margin-top:24px}}
-  </style>
+  
+.person-select{width:100%;max-width:420px;padding:12px;box-sizing:border-box;border:1px solid #dce9e5;border-radius:12px;background:#f7faf8;color:#15333a;font-size:16px}.person-label{display:block;font-size:12px;font-weight:800;color:#527772;margin:15px 0 8px}.person-heading{font-size:16px;font-weight:850;margin:20px 0 10px}.person-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}.person-metric{padding:12px;background:#f2f7f4;border-radius:12px;min-width:0}.person-metric small{display:block;color:#657e78;font-size:11px;line-height:1.5}.person-metric strong{display:block;font-size:17px;margin:5px 0;overflow-wrap:anywhere}.person-rows{display:grid;gap:8px}.person-row{border:1px solid #e5eeea;border-radius:12px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}.person-row-title{font-size:13px;font-weight:800;overflow-wrap:anywhere}.person-row-meta{font-size:11px;color:#657e78;line-height:1.6;margin-top:4px}.person-row-money{text-align:right;font-weight:850;white-space:nowrap;font-variant-numeric:tabular-nums}.person-row-money small{display:block;color:#657e78;font-size:11px;font-weight:500;margin-top:4px}.person-summary{margin-top:12px;padding:12px;background:#edf6f0;border-radius:12px;line-height:1.7}.person-line{padding:8px 0;border-bottom:1px solid #e6eeea;font-size:13px;line-height:1.65;overflow-wrap:anywhere}.person-line:last-child{border-bottom:none}@media(max-width:570px){.person-row{gap:6px;padding:10px}.person-row-money{font-size:13px}.person-metric strong{font-size:16px}}
+</style>
 </head>
 <body>
   <div class="topbar"><div class="wrap topinner">
@@ -124,6 +126,7 @@
       <button class="tab active" type="button" role="tab" aria-selected="true" data-panel="overview">總覽</button>
       <button class="tab" type="button" role="tab" aria-selected="false" data-panel="transfer">誰付誰</button>
       <button class="tab" type="button" role="tab" aria-selected="false" data-panel="accounts">個人分攤</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-panel="person-breakdown">逐人明細</button>
       <button class="tab" type="button" role="tab" aria-selected="false" data-panel="expenses">支出明細</button>
       <button class="tab" type="button" role="tab" aria-selected="false" data-panel="shopping">個人購物</button>
       <button class="tab" type="button" role="tab" aria-selected="false" data-panel="payments">付款紀錄</button>
@@ -142,6 +145,11 @@
     </section>
     <section class="panel" id="transfer" role="tabpanel"><div class="card"><div class="card-head"><h2>轉帳建議 · 誰付誰</h2><span class="subtitle">按已登記代付及結算資料自動計算</span></div><div id="transfer-content"></div></div></section>
     <section class="panel" id="accounts" role="tabpanel"><div class="card"><div class="card-head"><h2>各人應分攤及付款</h2><span class="subtitle">LamEC + Carrie 合併顯示</span></div><div class="table-wrap"><table class="tbl"><thead><tr><th>帳戶</th><th style="text-align:right">應分攤</th><th style="text-align:right">代付開支</th><th style="text-align:right">已付／抵銷</th><th style="text-align:right">已收／抵銷</th><th style="text-align:right">淨差額</th><th>狀態</th></tr></thead><tbody id="account-table"></tbody></table></div><div class="hint">淨差額＝分攤－代付－已付／抵銷＋已收／抵銷。此表只列共同開支，購物餘款另列。William 統一收款，再轉給其他淨應收旅伴。轉帳完成前只列作待付款。</div></div></section>
+    <section class="panel" id="person-breakdown" role="tabpanel"><div class="card">
+      <div class="card-head"><h2>逐人逐筆分攤 · Individual breakdown</h2><span class="subtitle">本人每筆消費、份數、代付及結算</span></div>
+      <label class="person-label" for="person-select">選擇旅伴 / Select traveler</label><select class="person-select" id="person-select"></select>
+      <div id="person-details"></div><div class="hint">逐筆分攤與總帳使用同一精確 TWD 原值。各筆外幣進位後加總可能有尾差；請以精確 TWD 核對。LamEC、Carrie 的消費各自列出，付款、抵銷及欠款屬合併帳戶。</div>
+    </div></section>
     <section class="panel" id="expenses" role="tabpanel"><div class="card"><div class="card-head"><h2>所有支出明細</h2><span class="subtitle" id="expense-count">18 筆開支</span></div><div id="all-expenses"></div></div></section>
     <section class="panel" id="shopping" role="tabpanel"><div class="card"><div class="card-head"><h2>個人購物 · 發票及付款人</h2><span class="subtitle">與共同旅行開支獨立計算</span></div><div id="shopping-summary"></div><div id="shopping-list"></div><div class="hint">個人商品由指定持有人承擔，付款人可以不同。個人購物不分攤給全體旅伴。只扣除已確認的非現金抵銷，其餘購物款仍獨立結算。</div></div></section>
     <section class="panel" id="payments" role="tabpanel"><div class="card"><div class="card-head"><h2>已登記的結算付款</h2><span class="subtitle">與消費代付分開記錄</span></div><div class="settlement" id="settlement-note">✅ <b>LamEC + Carrie 已付清</b>（按目前登記的開支）。新的共同開支加入後，狀態會依最新分攤額重新計算。</div><div id="payment-list"></div><div class="hint">付款紀錄是團友之間的結算紀錄，並非各筆消費的原始付款人。已確認先前結算由 William 收款；未完成的新付款不會自動列入已付紀錄。</div></div></section>
@@ -194,6 +202,7 @@
       .concat(households.map(h=>({name:h.name,members:h.members})));
     const findAccount=name=>defs.find(a=>a.name===name || a.members.includes(name))?.name||null;
     const shares=Object.fromEntries(data.travelers.map(n=>[n,0]));
+    const expenseAllocations=[];
     const categories=new Map();
     const expenseIds=new Set();
     let expenseTotal=0;
@@ -208,7 +217,9 @@
       if(typeof weights!=='object'||Array.isArray(weights)||Object.entries(weights).some(([n,w])=>!participants.includes(n)||!Number.isSafeInteger(w)||w<1||w>1000))throw Error('分攤份數不正確');
       const units=participants.flatMap(n=>Array(weights[n]||1).fill(n));
       const base=Math.floor(e.amountCents/units.length), extra=e.amountCents%units.length;
-      units.forEach((n,i)=>shares[n]+=base+(i<extra?1:0));
+      const allocation=Object.fromEntries(participants.map(n=>[n,0]));
+      units.forEach((n,i)=>{const cents=base+(i<extra?1:0);shares[n]+=cents;allocation[n]+=cents;});
+      expenseAllocations.push({id:e.id,date:e.date,description:e.description,paidBy:e.paidBy||data.defaultPaidBy,amountCents:e.amountCents,totalUnits:units.length,weights:Object.fromEntries(participants.map(n=>[n,weights[n]||1])),allocation});
       const payer=findAccount(e.paidBy || data.defaultPaidBy);
       if(!payer)throw Error('支出付款人不正確');
       paidFor[payer]+=e.amountCents;
@@ -290,7 +301,7 @@
     }
     const shoppingClaims=[...personalClaims.entries()].filter(([key,amount])=>amount>0).map(([key,amount])=>({from:key.split('|')[0],to:key.split('|')[1],amount}));
     return {
-      original:data,accounts,shares,expenseTotal,settlementTotal,unknownRecipient,owedToCollector,collector,forwardTo,routes,
+      original:data,accounts,shares,expenseAllocations,expenseTotal,settlementTotal,unknownRecipient,owedToCollector,collector,forwardTo,routes,
       categories:[...categories.entries()].map(([name,amount])=>({name,amount})).sort((a,b)=>b.amount-a.amount),
       shoppingReceipts,shoppingTotal,shoppingOwnerTotal,shoppingClaims,shoppingOffsets,shoppingPayments
     };
@@ -326,6 +337,41 @@
       (model.shoppingClaims.map(c=>escapeHTML(c.from)+' 應付 '+escapeHTML(c.to)+' '+currency(c.amount)).join('；')||'購物代付款已結清')+'</div>'+
       model.shoppingOffsets.map(o=>'<div>已確認抵銷：'+escapeHTML(o.account)+' 共同開支 ↔ '+escapeHTML(o.from)+' 欠 '+escapeHTML(o.to)+' 購物款，'+currency(o.amount)+'（非現金）</div>').join('')+'</div>'+model.shoppingPayments.map(shoppingPaymentHtml).join('');
     return result;
+  }
+  function personExact(cents){return 'NT$'+(cents/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function renderPerson(model){
+    const select=$('person-select'),names=model.original.travelers,prior=select.value;
+    select.innerHTML=names.map(n=>'<option value="'+escapeHTML(n)+'">'+escapeHTML(n)+'</option>').join('');
+    select.value=names.includes(prior)?prior:names[0];
+    const name=select.value,account=model.accounts.find(a=>a.members.includes(name));
+    if(!account){$('person-details').innerHTML='<div class="empty">沒有旅伴資料</div>';return;}
+    const rows=model.expenseAllocations.filter(e=>Object.hasOwn(e.allocation,name)||e.paidBy===name);
+    const personalDue=model.shares[name]||0,personalAdvance=rows.filter(e=>e.paidBy===name).reduce((s,e)=>s+e.amountCents,0);
+    const metric=(label,amount)=>'<div class="person-metric"><small>'+escapeHTML(label)+'</small><strong>'+currency(amount)+'</strong><small>'+personExact(amount)+'</small></div>';
+    let out='<div class="person-heading">'+escapeHTML(name)+' · 共同開支</div><div class="person-metrics">'+metric('本人分攤 / Own share',personalDue)+metric('本人代付 / Paid upfront',personalAdvance)+'</div>';
+    out+='<div class="person-rows">'+(rows.length?rows.map(e=>{const share=e.allocation[name]||0,w=e.weights[name]||0;return '<div class="person-row"><div><div class="person-row-title">'+escapeHTML(e.description)+'</div><div class="person-row-meta">'+fmtDate(e.date)+' · '+escapeHTML(e.paidBy)+' 付款 · '+e.totalUnits+' 份 · 本人 '+w+' 份<br>整筆 '+personExact(e.amountCents)+(e.paidBy===name?' · 本人代付 '+currency(e.amountCents):'')+'</div></div><div class="person-row-money">'+currency(share)+'<small>'+personExact(share)+'</small></div></div>'}).join(''):'<div class="empty">沒有共同開支</div>')+'</div>';
+    out+='<div class="person-summary"><b>本人分攤合計 / Total own share：'+currency(personalDue)+'</b><br>精確金額 '+personExact(personalDue)+'</div>';
+    const belongs=n=>n===account.name||account.members.includes(n);
+    const history=model.original.settlements.filter(p=>belongs(p.account)||belongs(p.receivedBy));
+    const routes=model.routes.filter(r=>belongs(r.from)||belongs(r.to));
+    out+='<div class="person-heading">結算帳戶 / Settlement account：'+escapeHTML(account.name)+'</div>';
+    if(account.members.length>1)out+='<div class="hint">以下是兩人合併帳戶，並非 '+escapeHTML(name)+' 本人的欠款。</div>';
+    out+='<div class="person-metrics">'+metric('帳戶分攤',account.due)+metric('帳戶代付',account.advanced)+metric('已付／抵銷',account.paid)+metric('已收／抵銷',account.received)+'</div>';
+    out+='<div class="person-summary"><b>'+(account.net===0?'✓ 共同帳目已結清':account.net>0?'尚待付款 '+currency(account.net):'淨應收 '+currency(-account.net))+'</b> · '+personExact(Math.abs(account.net))+'</div>';
+    out+='<div class="person-heading">尚待轉帳 / Transfers</div>'+(model.unknownRecipient?'<div class="hint">收款人待確認，暫停轉帳建議。</div>':routes.length?routeHtml(routes):'<div class="hint">沒有待轉帳共同開支。</div>');
+    out+='<div class="person-heading">已登記結算 / Settlement history</div>'+(history.length?history.map(p=>'<div class="person-line">'+fmtDate(p.recordedAt)+' · '+escapeHTML(p.account)+' → '+escapeHTML(p.receivedBy||'未確認')+' · '+personExact(p.amountCents)+(p.kind==='shoppingOffset'?'（非現金抵銷）':p.actualPayment?'（實付 '+escapeHTML(p.actualPayment.currency)+' '+(p.actualPayment.amountMinor/100).toFixed(2)+'）':'')+'</div>').join(''):'<div class="hint">沒有結算紀錄。</div>');
+    const items=model.shoppingReceipts.flatMap(r=>r.items.filter(i=>i.owner===name||r.paidBy===name).map(i=>({r,i})));
+    const shopDue=items.filter(x=>x.i.owner===name).reduce((s,x)=>s+x.i.amountCents,0);
+    const shopAdvance=model.shoppingReceipts.filter(r=>r.paidBy===name).reduce((s,r)=>s+r.totalCents,0);
+    const shopRoutes=model.shoppingClaims.filter(c=>c.from===name||c.to===name),payments=model.shoppingPayments.filter(p=>p.from===name||p.to===name),offsets=model.shoppingOffsets.filter(o=>o.from===name||o.to===name);
+    out+='<div class="person-heading">個人購物 / Personal shopping</div>';
+    if(items.length||payments.length||offsets.length||shopRoutes.length){out+='<div class="person-metrics">'+metric('本人商品',shopDue)+metric('本人購物代付',shopAdvance)+'</div>';
+      out+=items.map(({r,i})=>'<div class="person-line">'+fmtDate(r.date)+' · '+escapeHTML(r.merchant)+' · '+escapeHTML(i.description)+'<br>歸屬 '+escapeHTML(i.owner)+' · 付款 '+escapeHTML(r.paidBy)+' · '+currency(i.amountCents)+'（'+personExact(i.amountCents)+'）</div>').join('');
+      out+=offsets.map(o=>'<div class="hint">已抵銷 '+personExact(o.amount)+' · '+escapeHTML(o.from)+' → '+escapeHTML(o.to)+'</div>').join('');
+      out+=payments.map(shoppingPaymentHtml).join('');
+      out+=shopRoutes.length?routeHtml(shopRoutes):'<div class="hint">✓ 購物款已結清。</div>';
+    }else out+='<div class="hint">沒有個人購物紀錄。</div>';
+    $('person-details').innerHTML=out;
   }
   function show(model,offline){
     lastModel=model;lastOffline=offline;
@@ -394,6 +440,7 @@
     $('latest-expenses').innerHTML=expenses.slice(0,4).map(expenseHtml).join('')||'<div class="empty">尚未有開支</div>';
     $('all-expenses').innerHTML=expenses.map(expenseHtml).join('')||'<div class="empty">尚未有開支</div>';
     $('expense-count').textContent=data.expenses.length+' 筆開支';
+    renderPerson(model);
     $('payment-list').innerHTML=data.settlements.map(p=>
       '<div class="expense-card"><div class="expense-icon">💚</div><div><div class="expense-title">'+escapeHTML(p.account)+' → '+escapeHTML(p.receivedBy||'收款人待確認')+'</div>'+
       '<div class="expense-desc">'+(p.kind==='shoppingOffset'?'共同開支與購物款抵銷（非現金）':'已登記結算')+' · '+fmtDate(p.recordedAt)+(p.actualPayment?' · 實付 '+escapeHTML(p.actualPayment.currency)+' '+(p.actualPayment.amountMinor/100).toFixed(2)+' · '+escapeHTML(p.actualPayment.method)+'<br>按固定匯率等值 NT$'+(p.actualPayment.twdEquivalentCents/100).toFixed(2)+'；進位差額 NT$'+(p.actualPayment.roundingDifferenceCents/100).toFixed(2)+'（另列，不計待退款）':'')+'</div></div><div class="expense-amount">'+currency(p.amountCents)+'</div></div>'
@@ -498,6 +545,7 @@
       document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel.id===button.dataset.panel));
     });
   });
+  $('person-select').addEventListener('change',()=>{if(lastModel)renderPerson(lastModel);});
   $('refreshBtn').addEventListener('click',()=>{refresh();refreshFx(true);});
   applySharedRevolut(embeddedPreview);renderFx();
   show(calculate(embeddedPreview),true);
