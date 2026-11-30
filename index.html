@@ -95,7 +95,7 @@
     <div class="stat-grid" aria-label="帳目摘要">
       <div class="stat"><div><div class="label"><span class="circle"></span>旅程累計支出</div><div class="sub">2026年11月 · 基準帳本 TWD</div></div><div class="number"><small id="total-prefix">NT$</small><span id="total">55,502</span></div></div>
       <div class="stat"><div class="label"><span class="circle blue"></span>已登記結算</div><div class="number"><small id="paid-prefix">NT$</small><span id="paid">13,646</span></div><div class="sub">已結算共同開支（含非現金抵銷，詳見付款紀錄）</div></div>
-      <div class="stat"><div class="label"><span class="circle orange"></span>其他旅伴待付 William</div><div class="number"><small id="remaining-prefix">NT$</small><span id="remaining">21,999</span></div><div class="sub">其他旅伴待付 William 的金額（整數向上）</div></div>
+      <div class="stat"><div class="label"><span class="circle orange"></span>其他旅伴待付 William</div><div class="number"><small id="remaining-prefix">NT$</small><span id="remaining">22,001</span></div><div class="sub"><span id="remaining-detail">逐人進位後的待收合計；原始帳目 NT$21,998.23</span></div></div>
     </div>
     <section class="fx-toolbar" aria-label="幣別及匯率">
       <div class="fx-row"><div class="fx-name">💱 顯示幣別</div>
@@ -141,9 +141,9 @@
       <div class="card" id="latest-expenses"></div>
     </section>
     <section class="panel" id="transfer" role="tabpanel"><div class="card"><div class="card-head"><h2>轉帳建議 · 誰付誰</h2><span class="subtitle">按已登記代付及結算資料自動計算</span></div><div id="transfer-content"></div></div></section>
-    <section class="panel" id="accounts" role="tabpanel"><div class="card"><div class="card-head"><h2>各人應分攤及付款</h2><span class="subtitle">LamEC + Carrie 合併顯示</span></div><div class="table-wrap"><table class="tbl"><thead><tr><th>帳戶</th><th style="text-align:right">應分攤</th><th style="text-align:right">代付開支</th><th style="text-align:right">已付結算</th><th style="text-align:right">淨差額</th><th>狀態</th></tr></thead><tbody id="account-table"></tbody></table></div><div class="hint">淨差額按各人分攤、代付、已付及已收結算計算。William 統一收款，再轉給其他淨應收旅伴。轉帳完成前只列作待付款。</div></div></section>
+    <section class="panel" id="accounts" role="tabpanel"><div class="card"><div class="card-head"><h2>各人應分攤及付款</h2><span class="subtitle">LamEC + Carrie 合併顯示</span></div><div class="table-wrap"><table class="tbl"><thead><tr><th>帳戶</th><th style="text-align:right">應分攤</th><th style="text-align:right">代付開支</th><th style="text-align:right">已付／抵銷</th><th style="text-align:right">已收／抵銷</th><th style="text-align:right">淨差額</th><th>狀態</th></tr></thead><tbody id="account-table"></tbody></table></div><div class="hint">淨差額＝分攤－代付－已付／抵銷＋已收／抵銷。此表只列共同開支，購物餘款另列。William 統一收款，再轉給其他淨應收旅伴。轉帳完成前只列作待付款。</div></div></section>
     <section class="panel" id="expenses" role="tabpanel"><div class="card"><div class="card-head"><h2>所有支出明細</h2><span class="subtitle" id="expense-count">18 筆開支</span></div><div id="all-expenses"></div></div></section>
-    <section class="panel" id="shopping" role="tabpanel"><div class="card"><div class="card-head"><h2>個人購物 · 發票及付款人</h2><span class="subtitle">與共同旅行開支獨立計算</span></div><div id="shopping-summary"></div><div id="shopping-list"></div><div class="hint">個人商品由指定持有人承擔，付款人可以不同。本頁不會將個人購物平均分攤給全體旅伴，也不會自動與共同車費互相抵銷。</div></div></section>
+    <section class="panel" id="shopping" role="tabpanel"><div class="card"><div class="card-head"><h2>個人購物 · 發票及付款人</h2><span class="subtitle">與共同旅行開支獨立計算</span></div><div id="shopping-summary"></div><div id="shopping-list"></div><div class="hint">個人商品由指定持有人承擔，付款人可以不同。個人購物不分攤給全體旅伴。只扣除已確認的非現金抵銷，其餘購物款仍獨立結算。</div></div></section>
     <section class="panel" id="payments" role="tabpanel"><div class="card"><div class="card-head"><h2>已登記的結算付款</h2><span class="subtitle">與消費代付分開記錄</span></div><div class="settlement" id="settlement-note">✅ <b>LamEC + Carrie 已付清</b>（按目前登記的開支）。新的共同開支加入後，狀態會依最新分攤額重新計算。</div><div id="payment-list"></div><div class="hint">付款紀錄是團友之間的結算紀錄，並非各筆消費的原始付款人。已確認先前結算由 William 收款；未完成的新付款不會自動列入已付紀錄。</div></div></section>
     <div class="footer">🇹🇼 2026 台灣旅行共同記帳 · 獨立網站版本<br><span id="footer-live">資料來源：網站記帳資料（data.json）</span></div>
   </main>
@@ -322,20 +322,25 @@
     const data=model.original;
     $('total').textContent=number(model.expenseTotal);
     $('paid').textContent=number(model.settlementTotal);
-    $('remaining').textContent=number(model.owedToCollector);
+    const incoming=model.accounts.filter(a=>a.name!==model.collector&&a.net>0);
+    const digits=showExactAmounts?2:0;
+    const scale=showExactAmounts?100:1;
+    const displayedMinor=incoming.reduce((sum,a)=>sum+(showExactAmounts?Math.round((originalValue(a.net)+Number.EPSILON)*100):ceilCurrency(originalValue(a.net))),0);
+    $('remaining').textContent=(displayedMinor/scale).toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+    $('remaining-detail').textContent=(showExactAmounts?'逐人換算後合計':'逐人向上取整後合計')+'；原始待收 NT$'+(model.owedToCollector/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'（總額直接換算 '+currency(model.owedToCollector)+'）';
     $('donut-total').textContent=number(model.expenseTotal);
     const acc=model.accounts;
     $('accounts-list').innerHTML=acc.map((a,i)=>{
       let status=a.net<0?'淨應收':a.net>0?'待付款':'已結清';
       let cls=a.net===0?'settled':a.net<0?'advance':'unconfirmed';
       return '<div class="account"><div class="avatar a'+((i%4)+1)+'">'+escapeHTML(avatarInitials(a.name))+'</div>'+
-        '<div><div class="acc-name">'+escapeHTML(a.name)+'</div><div class="acc-detail">分攤 '+currency(a.due)+' · 代付 '+currency(a.advanced)+' · 已付結算 '+currency(a.paid)+'</div></div>'+
+        '<div><div class="acc-name">'+escapeHTML(a.name)+'</div><div class="acc-detail">分攤 '+currency(a.due)+' · 代付 '+currency(a.advanced)+' · 已付／抵銷 '+currency(a.paid)+' · 已收／抵銷 '+currency(a.received)+'</div></div>'+
         '<div class="acc-right"><div class="acc-number">'+currency(Math.abs(a.net))+'</div><span class="pill '+cls+'">'+status+'</span></div></div>';
     }).join('');
     $('account-table').innerHTML=acc.map(a=>
       '<tr><td class="name">'+escapeHTML(a.name)+'<div class="smallsub">'+(a.members.length===2?'兩人合併':'個人')+'</div></td>'+
       '<td class="num">'+currency(a.due)+'</td><td class="num">'+currency(a.advanced)+'</td>'+
-      '<td class="num">'+currency(a.paid)+'</td><td class="num">'+
+      '<td class="num">'+currency(a.paid)+'</td><td class="num">'+currency(a.received)+'</td><td class="num">'+
       (a.net<0?'應收 ':a.net>0?'待付 ':'已結清 ')+currency(Math.abs(a.net))+'</td>'+
       '<td><span class="pill '+(a.net<0?'advance':a.net===0?'settled':'unconfirmed')+'">'+
       (a.net<0?'應收':a.net>0?'待付':'已結清')+'</span></td></tr>'
@@ -353,7 +358,7 @@
     const historicalHtml='<div class="transfer-section">已經付款（不需重付）</div>'+routeHtml(historical);
     const pendingHtml='<div class="transfer-section">尚待轉帳 · 共同開支</div>'+(model.unknownRecipient?'<div class="transfer-alert">有結算收款人未確認，暫時無法安全生成轉帳路線。</div>':routeHtml(model.routes));
     const warning=model.unknownRecipient?'<div class="transfer-alert">有收款人未確認的結算紀錄 '+currency(model.unknownRecipient)+'，請核實才進行轉帳。</div>':'';
-    const explanation='<div class="hint">'+escapeHTML(model.collector)+' 統一收取共同開支，再轉付各淨應收旅伴。待轉帳金額只是結算建議，尚未記錄為實際付款。已付給 '+escapeHTML(model.collector)+' 的款項已計入。</div>';
+    const explanation='<div class="hint">'+escapeHTML(model.collector)+' 統一收取共同開支，再轉付各淨應收旅伴。待轉帳金額只是結算建議，尚未記錄為實際付款。已付款與確認的非現金抵銷均已計入。</div>';
     const shoppingRoutes=model.shoppingClaims.map(c=>({from:c.from,to:c.to,amount:c.amount}));
     const offsetHtml=model.shoppingOffsets.length?'<div class="transfer-section">已確認互相抵銷（非現金）</div>'+model.shoppingOffsets.map(o=>'<div class="hint">'+escapeHTML(o.account)+' 欠 William 的共同開支與 William 欠 '+escapeHTML(o.to)+' 的購物款，已抵銷 '+currency(o.amount)+'。按原始台幣金額抵銷，非實際轉帳。</div>').join(''):'';
     const shoppingTransfer=offsetHtml+'<div class="transfer-section">個人購物 · 抵銷後餘款</div>'+routeHtml(shoppingRoutes)+'<div class="hint">僅扣除已確認的抵銷；其餘代購款未確認付款前仍屬待付。</div>';
@@ -399,7 +404,7 @@
     $('precisionBtn').textContent=showExactAmounts?'顯示整數':'顯示小數';
     $('fx-notice').textContent=showExactAmounts
       ?'目前顯示兩位小數；精確 TWD 帳本未被更改。SGD、HKD 為參考市場換算，不含銀行匯差與手續費。'
-      :'所有顯示金額向上取整；帳本仍按原始 TWD「分」精確計算。各項進位後合計可能有尾差，實際轉帳請以「顯示小數」的金額核對。外幣僅供參考。';
+      :'所有顯示金額向上取整；帳本仍按原始 TWD「分」精確計算。待收合計為各人顯示金額相加，可能與原始總額直接換算有尾差；精確帳目可切換「顯示小數」。外幣僅供參考。';
     if(fxState.available){
       $('fx-rates').textContent=fxState.source==='revolut-shared'?'1 SGD = NT$'+(1/fxState.rates.SGD).toFixed(2)+' = HK$'+(fxState.rates.HKD/fxState.rates.SGD).toFixed(2)+' ／ 1 HKD ≈ NT$'+(1/fxState.rates.HKD).toFixed(5):'1 TWD ≈ S$'+fxState.rates.SGD.toFixed(5)+' ／ HK$'+fxState.rates.HKD.toFixed(5);
       const when=fxState.source==='revolut-shared'&&/^\d{4}-\d{2}-\d{2}$/.test(fxState.asOf)?fxState.asOf:new Date(fxState.asOf).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false});
