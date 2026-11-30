@@ -442,5 +442,22 @@
     "HKDPerSGD": 6.07,
     "TWDPerHKD": 4.214168039538714,
     "note": "Fixed group settlement reference from user-provided Revolut converter screenshot: SGD 1 = HKD 6.07 = TWD 25.58. HKD/TWD is a cross-rate calculated from the displayed rounded quotes, not a separately verified direct executable rate. No independently verified quote timestamp."
-  }
+  },
+  "shoppingPayments": [
+    {
+      "id": "sp1",
+      "recordedAt": "2026-11-30",
+      "from": "William",
+      "to": "Carrie",
+      "amountCents": 119493,
+      "actualPayment": {
+        "currency": "SGD",
+        "amountMinor": 4700,
+        "fxTWDPerSGD": 25.58,
+        "twdEquivalentCents": 120226,
+        "roundingDifferenceCents": 733
+      },
+      "note": "使用者確認已付清抵銷後 Rapha 餘款。進位差額另列，不列為待退款。"
+    }
+  ]
 }
